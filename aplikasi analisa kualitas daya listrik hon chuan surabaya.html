@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Analisa Kualitas Daya Listrik (Power Quality) - PT Hon Chuan Indonesia Surabaya Plant</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --card-hover: #273549;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --good: #10b981;
+            --warn: #f59e0b;
+            --bad: #ef4444;
+            --border: #334155;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 1.75rem 1rem;
+        }
+        .container {
+            max-width: 1220px;
+            margin: 0 auto;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 1.75rem;
+            padding: 1.25rem 1.5rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            border-left: 5px solid var(--accent);
+        }
+        .header-left {
+            flex: 1;
+        }
+        .plant-nametag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: var(--accent);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 0.3rem 0.75rem;
+            border-radius: 999px;
+            margin-bottom: 0.55rem;
+        }
+        .plant-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--good);
+            box-shadow: 0 0 8px var(--good);
+        }
+        header h1 {
+            font-size: 1.65rem;
+            color: var(--text);
+            margin-bottom: 0.25rem;
+            line-height: 1.25;
+        }
+        header p {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+        .header-logo-box {
+            background: #ffffff;
+            padding: 0.55rem 0.9rem;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            flex-shrink: 0;
+        }
+        .header-logo-box img {
+            height: 54px;
+            width: auto;
+            display: block;
+            object-fit: contain;
+        }
+
+        /* CONTROLS BAR */
+        .controls-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            background: var(--card);
+            padding: 1rem 1.25rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+        .control-group {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+        }
+        .control-label {
+            font-size: 0.85rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+        select.std-select, input.panel-input {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 0.5rem 0.85rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            outline: none;
+        }
+        select.std-select {
+            border-color: var(--accent);
+            cursor: pointer;
+        }
+        input.panel-input:focus {
+            border-color: var(--accent);
+        }
+        .btn {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 0.5rem 0.95rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .btn:hover {
+            border-color: var(--accent);
+        }
+        .btn-secondary {
+            background: transparent;
+            color: var(--muted);
+        }
+        .btn-secondary:hover {
+            color: var(--text);
+            border-color: var(--muted);
+        }
+
+        /* GRID */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.75rem;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.15rem;
+            padding-bottom: 0.7rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .card-header h2 {
+            font-size: 1.08rem;
+            color: var(--text);
+        }
+        .badge-type {
+            font-size: 0.72rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+            font-weight: 600;
+        }
+        .phase-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.6rem;
+            margin-bottom: 0.95rem;
+        }
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-bottom: 0.95rem;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-bottom: 0.3rem;
+        }
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .input-wrapper input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.55rem 2.35rem 0.55rem 0.7rem;
+            border-radius: 7px;
+            font-size: 0.92rem;
+            transition: border-color 0.2s;
+        }
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .unit-label {
+            position: absolute;
+            right: 0.65rem;
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 0.78rem;
+            pointer-events: none;
+        }
+        .result-box {
+            margin-top: 0.85rem;
+            padding: 0.95rem;
+            background: var(--bg);
+            border-radius: 10px;
+            border-left: 4px solid var(--accent);
+        }
+        .metrics-pair {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-bottom: 0.6rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .metric-label {
+            font-size: 0.73rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            display: block;
+        }
+        .metric-val {
+            font-size: 1.3rem;
+            font-weight: 700;
+            display: block;
+        }
+        .status-pill {
+            display: inline-block;
+            font-size: 0.76rem;
+            font-weight: 600;
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+            margin-bottom: 0.4rem;
+        }
+        .diagnosis-text {
+            font-size: 0.82rem;
+            color: #cbd5e1;
+        }
+        .formula-note {
+            font-size: 0.73rem;
+            color: var(--muted);
+            margin-top: 0.5rem;
+            font-family: monospace;
+        }
+
+        /* INTEGRATED SYSTEM ANALYSIS PANEL */
+        .analysis-panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.75rem;
+            border-top: 4px solid var(--accent);
+        }
+        .analysis-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .analysis-header h3 {
+            font-size: 1.18rem;
+            color: var(--text);
+        }
+        .health-badge {
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 0.3rem 0.85rem;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+        }
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+        }
+        .analysis-box {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.15rem;
+        }
+        .analysis-box h4 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--accent);
+            margin-bottom: 0.75rem;
+        }
+        .finding-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+        }
+        .finding-item {
+            font-size: 0.87rem;
+            padding: 0.65rem 0.85rem;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 3px solid var(--accent);
+        }
+        .finding-item strong {
+            display: block;
+            margin-bottom: 0.2rem;
+            font-size: 0.9rem;
+        }
+        .action-priority {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.1rem 0.45rem;
+            border-radius: 4px;
+            margin-right: 0.4rem;
+            text-transform: uppercase;
+        }
+        .power-summary-strip {
+            margin-top: 1rem;
+            padding: 0.85rem 1rem;
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 8px;
+            font-size: 0.86rem;
+            color: #e2e8f0;
+            display: none;
+        }
+
+        /* LOGBOOK */
+        .history-section {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.84rem;
+        }
+        th, td {
+            padding: 0.7rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            color: var(--muted);
+            font-weight: 600;
+        }
+        .empty-state {
+            text-align: center;
+            color: var(--muted);
+            padding: 1.5rem 0;
+            font-size: 0.9rem;
+        }
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+        @media (max-width: 820px) {
+            header {
+                flex-direction: column-reverse;
+                align-items: flex-start;
+            }
+            .header-logo-box {
+                align-self: flex-end;
+            }
+            .grid, .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <div class="plant-nametag">
+                    <span class="plant-dot"></span>
+                    <span>PT. Hon Chuan Indonesia — Surabaya Plant</span>
+                </div>
+                <h1>Aplikasi Analisa Kualitas Daya Listrik (Power Quality)</h1>
+                <p>Evaluasi Tegangan 3-Fasa, Unbalance Arus, Power Factor (Cos φ) & Harmonisa (IEEE 519 / SPLN / PLN)</p>
+            </div>
+            <div class="header-logo-box" title="PT. Hon Chuan Indonesia">
+                <img src="data:image/png;base64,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" alt="Logo PT. Hon Chuan Indonesia">
+            </div>
+        </header>
+
+        <div class="controls-bar">
+            <div class="control-group">
+                <span class="control-label">Panel / Feeder:</span>
+                <input type="text" id="panel-name" class="panel-input" placeholder="Misal: MDP-1 / Chiller / Line PET" value="MDP Utility">
+            </div>
+
+            <div class="control-group">
+                <span class="control-label">Tegangan Nominal (L-L):</span>
+                <select id="nominal-v" class="std-select" onchange="calculate()">
+                    <option value="380" selected>380 V (Standar PLN 3-Phase)</option>
+                    <option value="400">400 V (IEC Industrial LV)</option>
+                    <option value="415">415 V</option>
+                    <option value="20000">20.000 V (20 kV Cubicle TM)</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <button class="btn btn-secondary" onclick="loadSample('optimal')">Contoh Normal</button>
+                <button class="btn btn-secondary" onclick="loadSample('issue')">Contoh Bermasalah</button>
+                <button class="btn btn-secondary" onclick="resetForm()">Reset</button>
+                <button class="btn" style="background: var(--good); color: #0f172a; border-color: var(--good);" onclick="saveLog()">Simpan Log</button>
+            </div>
+        </div>
+
+        <div class="grid">
+            <!-- 1. VOLTAGE & UNBALANCE -->
+            <div class="card">
+                <div>
+                    <div class="card-header">
+                        <h2>1. Tegangan 3-Fasa (Line-to-Line)</h2>
+                        <span class="badge-type">NEMA MG1 / IEC</span>
+                    </div>
+                    <div class="phase-row">
+                        <div class="form-group">
+                            <label for="v_rs">V<sub>R-S</sub> (L1-L2)</label>
+                            <div class="input-wrapper">
+                                <input type="number" step="0.1" id="v_rs" placeholder="380.0" oninput="calculate()">
+                                <span class="unit-label">V</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="v_st">V<sub>S-T</sub> (L2-L3)</label>
+                            <div class="input-wrapper">
+                                <input type="number" step="0.1" id="v_st" placeholder="380.0" oninput="calculate()">
+                                <span class="unit-label">V</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="v_tr">V<sub>T-R</sub> (L3-L1)</label>
+                            <div class="input-wrapper">
+                                <input type="number" step="0.1" id="v_tr" placeholder="380.0" oninput="calculate()">
+                                <span class="unit-label">V</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="freq">Frekuensi Sistem (Opsional)</label>
+                        <div class="input-wrapper">
+                            <input type="number" step="0.01" id="freq" placeholder="50.00" oninput="calculate()">
+                            <span class="unit-label">Hz</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-box" id="volt-box">
+                    <div class="metrics-pair">
+                        <div>
+                            <span class="metric-label">Rata-Rata & Deviasi</span>
+                            <span class="metric-val" id="v-avg-val">--</span>
+                        </div>
+                        <div>
+                            <span class="metric-label">Voltage Unbalance</span>
+                            <span class="metric-val" id="v-unb-val">--</span>
+                        </div>
+                    </div>
+                    <div id="volt-status-wrap"></div>
+                    <p class="diagnosis-text" id="volt-desc">Masukkan tegangan antar fasa R-S, S-T, dan T-R.</p>
+                    <div class="formula-note">Standar: Deviasi V ≤ ±5% | Unbalance ≤ 2% (NEMA)</div>
+                </div>
+            </div>
+
+            <!-- 2. CURRENT UNBALANCE & NEUTRAL -->
+            <div class="card">
+                <div>
+                    <div class="card-header">
+                        <h2>2. Arus Beban & Current Unbalance</h2>
+                        <span class="badge-type">Distribusi Beban</span>
+                    </div>
+                    <div class="phase-row">
+                        <div class="form-group">
+                            <label for="i_r">Arus Fasa R (I<sub>R</sub>)</label>
+                            <div class="input-wrapper">
+                                <input type="number" step="0.1" id="i_r" placeholder="250.0" oninput="calculate()">
+                                <span class="unit-label">A</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="i_s">Arus Fasa S (I<sub>S</sub>)</label>
+                            <div class="input-wrapper">
+                                <input type="number" step="0.1" id="i_s" placeholder="250.0" oninput="calculate()">
+                                <span class="unit-label">A</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="i_t">Arus Fasa T (I<sub>T</sub>)</label>
+                            <div class="input-wrapper">
+                                <input type="number" step="0.1" id="i_t" placeholder="250.0" oninput="calculate()">
+                                <span class="unit-label">A</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="i_n">Arus Netral (I<sub>N</sub> — Opsional)</label>
+                        <div class="input-wrapper">
+                            <input type="number" step="0.1" id="i_n" placeholder="15.0" oninput="calculate()">
+                            <span class="unit-label">A</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-box" id="curr-box">
+                    <div class="metrics-pair">
+                        <div>
+                            <span class="metric-label">Arus Rata-Rata</span>
+                            <span class="metric-val" id="i-avg-val">--</span>
+                        </div>
+                        <div>
+                            <span class="metric-label">Current Unbalance</span>
+                            <span class="metric-val" id="i-unb-val">--</span>
+                        </div>
+                    </div>
+                    <div id="curr-status-wrap"></div>
+                    <p class="diagnosis-text" id="curr-desc">Masukkan arus beban tiap fasa R, S, dan T.</p>
+                    <div class="formula-note">Standar: Current Unbalance ≤ 10% (Rekomendasi ≤ 5%)</div>
+                </div>
+            </div>
+
+            <!-- 3. POWER FACTOR & HARMONICS -->
+            <div class="card">
+                <div>
+                    <div class="card-header">
+                        <h2>3. Power Factor & Harmonisa (THD)</h2>
+                        <span class="badge-type">IEEE 519 / PLN</span>
+                    </div>
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label for="pf">Power Factor (Cos φ)</label>
+                            <div class="input-wrapper">
+                                <input type="number" step="0.01" min="0" max="1" id="pf" placeholder="0.95" oninput="calculate()">
+                                <span class="unit-label">PF</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="pf_type">Sifat Beban PF</label>
+                            <select id="pf_type" class="std-select" style="width: 100%; padding: 0.55rem 0.6rem;" onchange="calculate()">
+                                <option value="lagging" selected>Lagging (Induktif)</option>
+                                <option value="leading">Leading (Kapasitif)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label for="thdv">THD Tegangan (THD<sub>V</sub>)</label>
+                            <div class="input-wrapper">
+                                <input type="number" step="0.1" id="thdv" placeholder="2.5" oninput="calculate()">
+                                <span class="unit-label">%</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="thdi">THD Arus (TDD / THD<sub>I</sub>)</label>
+                            <div class="input-wrapper">
+                                <input type="number" step="0.1" id="thdi" placeholder="6.5" oninput="calculate()">
+                                <span class="unit-label">%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-box" id="pq-box">
+                    <div class="metrics-pair">
+                        <div>
+                            <span class="metric-label">Status Cos φ (PLN)</span>
+                            <span class="metric-val" id="pf-val">--</span>
+                        </div>
+                        <div>
+                            <span class="metric-label">Distorsi Harmonisa</span>
+                            <span class="metric-val" id="thd-val">--</span>
+                        </div>
+                    </div>
+                    <div id="pq-status-wrap"></div>
+                    <p class="diagnosis-text" id="pq-desc">Masukkan nilai Power Factor, THDv, dan THDi dari Power Quality Analyzer.</p>
+                    <div class="formula-note">Batas PLN: PF ≥ 0.85 | IEEE 519: THDv ≤ 5% (LV)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- INTEGRATED ANALYSIS & RECOMMENDATIONS -->
+        <div class="analysis-panel" id="analysis-panel">
+            <div class="analysis-header">
+                <h3>Analisa Sistem Kelistrikan & Rekomendasi Perbaikan</h3>
+                <span class="health-badge" id="overall-status-badge">Menunggu Input Data</span>
+            </div>
+
+            <div class="analysis-grid">
+                <div class="analysis-box">
+                    <h4>Analisa Akar Masalah (Root-Cause Kelistrikan)</h4>
+                    <ul class="finding-list" id="root-cause-list">
+                        <li class="finding-item" style="border-left-color: var(--muted); color: var(--muted);">
+                            Masukkan parameter tegangan, arus, power factor, atau harmonisa pada kartu di atas untuk memulai diagnosa kualitas daya.
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="analysis-box">
+                    <h4>Saran Perbaikan & Tindakan Preventif</h4>
+                    <ul class="finding-list" id="action-list">
+                        <li class="finding-item" style="border-left-color: var(--muted); color: var(--muted);">
+                            Rekomendasi teknis perbaikan panel, kapasitor bank, atau filter harmonisa akan muncul secara otomatis.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="power-summary-strip" id="power-summary-strip"></div>
+        </div>
+
+        <!-- LOG / HISTORY -->
+        <div class="history-section">
+            <div class="history-header">
+                <h3 style="font-size: 1.1rem;">Riwayat Pencatatan Power Quality (Logbook Utility)</h3>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" onclick="exportCSV()">Ekspor CSV</button>
+                    <button class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" onclick="clearLogs()">Hapus Riwayat</button>
+                </div>
+            </div>
+            <div id="log-container">
+                <p class="empty-state">Belum ada data tersimpan. Klik "Simpan Log" untuk mencatat pembacaan panel saat ini.</p>
+            </div>
+        </div>
+
+        <footer>
+            Electrical & Utility Engineering Tool • PT. Hon Chuan Indonesia — Surabaya Plant
+        </footer>
+    </div>
+
+    <script>
+        let logs = [];
+
+        function calculate() {
+            const vNom = parseFloat(document.getElementById('nominal-v').value);
+            const vRs = parseFloat(document.getElementById('v_rs').value);
+            const vSt = parseFloat(document.getElementById('v_st').value);
+            const vTr = parseFloat(document.getElementById('v_tr').value);
+            const freq = parseFloat(document.getElementById('freq').value);
+
+            const iR = parseFloat(document.getElementById('i_r').value);
+            const iS = parseFloat(document.getElementById('i_s').value);
+            const iT = parseFloat(document.getElementById('i_t').value);
+            const iN = parseFloat(document.getElementById('i_n').value);
+
+            const pf = parseFloat(document.getElementById('pf').value);
+            const pfType = document.getElementById('pf_type').value;
+            const thdv = parseFloat(document.getElementById('thdv').value);
+            const thdi = parseFloat(document.getElementById('thdi').value);
+
+            let metrics = {
+                vAvg: NaN, vDevPct: NaN, vUnbPct: NaN,
+                iAvg: NaN, iUnbPct: NaN, iN: iN,
+                pf: pf, pfType: pfType, thdv: thdv, thdi: thdi,
+                freq: freq, vNom: vNom,
+                kVA: NaN, kW: NaN, kVAr: NaN
+            };
+
+            // 1. VOLTAGE EVALUATION
+            const hasVolt = !isNaN(vRs) && !isNaN(vSt) && !isNaN(vTr);
+            if (hasVolt) {
+                const vAvg = (vRs + vSt + vTr) / 3;
+                const maxDev = Math.max(Math.abs(vRs - vAvg), Math.abs(vSt - vAvg), Math.abs(vTr - vAvg));
+                const vUnbPct = (maxDev / vAvg) * 100;
+                const vDevPct = ((vAvg - vNom) / vNom) * 100;
+
+                metrics.vAvg = vAvg;
+                metrics.vDevPct = vDevPct;
+                metrics.vUnbPct = vUnbPct;
+
+                const devSign = vDevPct >= 0 ? '+' : '';
+                document.getElementById('v-avg-val').textContent = `${vAvg.toFixed(1)}V (${devSign}${vDevPct.toFixed(1)}%)`;
+                document.getElementById('v-unb-val').textContent = `${vUnbPct.toFixed(2)}%`;
+
+                let vStatus = { label: 'Optimal (Standar)', color: '#10b981', bg: 'rgba(16, 185, 129, 0.15)', desc: 'Tegangan 3-fasa seimbang dan berada dalam batas toleransi ±5%.' };
+                if (Math.abs(vDevPct) > 10 || vUnbPct > 3.0) {
+                    vStatus = { label: 'Kritis (Out of Spec)', color: '#ef4444', bg: 'rgba(239, 68, 68, 0.15)', desc: 'Deviasi tegangan >10% atau Voltage Unbalance >3%! Risiko overheating isolasi motor & trip proteksi.' };
+                } else if (Math.abs(vDevPct) > 5 || vUnbPct > 2.0) {
+                    vStatus = { label: 'Perlu Perhatian (Warning)', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.15)', desc: 'Tegangan berada di luar batas optimal ±5% atau unbalance >2% (batas NEMA MG1).' };
+                }
+
+                document.getElementById('v-avg-val').style.color = vStatus.color;
+                document.getElementById('v-unb-val').style.color = vStatus.color;
+                document.getElementById('volt-box').style.borderLeftColor = vStatus.color;
+                document.getElementById('volt-status-wrap').innerHTML = `<span class="status-pill" style="background:${vStatus.bg}; color:${vStatus.color}">${vStatus.label}</span>`;
+                document.getElementById('volt-desc').textContent = vStatus.desc;
+            } else {
+                document.getElementById('v-avg-val').textContent = '--';
+                document.getElementById('v-unb-val').textContent = '--';
+                document.getElementById('v-avg-val').style.color = 'var(--text)';
+                document.getElementById('v-unb-val').style.color = 'var(--text)';
+                document.getElementById('volt-box').style.borderLeftColor = 'var(--accent)';
+                document.getElementById('volt-status-wrap').innerHTML = '';
+                document.getElementById('volt-desc').textContent = 'Masukkan tegangan antar fasa R-S, S-T, dan T-R.';
+            }
+
+            // 2. CURRENT EVALUATION
+            const hasCurr = !isNaN(iR) && !isNaN(iS) && !isNaN(iT);
+            if (hasCurr) {
+                const iAvg = (iR + iS + iT) / 3;
+                const maxIDev = Math.max(Math.abs(iR - iAvg), Math.abs(iS - iAvg), Math.abs(iT - iAvg));
+                const iUnbPct = iAvg > 0 ? (maxIDev / iAvg) * 100 : 0;
+
+                metrics.iAvg = iAvg;
+                metrics.iUnbPct = iUnbPct;
+
+                document.getElementById('i-avg-val').textContent = `${iAvg.toFixed(1)} A`;
+                document.getElementById('i-unb-val').textContent = `${iUnbPct.toFixed(2)}%`;
+
+                let iStatus = { label: 'Seimbang (Optimal)', color: '#10b981', bg: 'rgba(16, 185, 129, 0.15)', desc: 'Distribusi arus antar fasa R, S, dan T seimbang (< 5%).' };
+                if (iUnbPct > 15) {
+                    iStatus = { label: 'Unbalance Tinggi (Kritis)', color: '#ef4444', bg: 'rgba(239, 68, 68, 0.15)', desc: 'Ketidakseimbangan arus >15%! Berpotensi memicu arus netral tinggi dan pemanasan berlebih pada kabel/trafo.' };
+                } else if (iUnbPct > 10) {
+                    iStatus = { label: 'Perlu Penyeimbangan', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.15)', desc: 'Current unbalance melebihi 10%. Perlu pemerataan beban 1-fasa pada sub-panel.' };
+                }
+
+                document.getElementById('i-avg-val').style.color = iStatus.color;
+                document.getElementById('i-unb-val').style.color = iStatus.color;
+                document.getElementById('curr-box').style.borderLeftColor = iStatus.color;
+                document.getElementById('curr-status-wrap').innerHTML = `<span class="status-pill" style="background:${iStatus.bg}; color:${iStatus.color}">${iStatus.label}</span>`;
+                document.getElementById('curr-desc').textContent = iStatus.desc;
+            } else {
+                document.getElementById('i-avg-val').textContent = '--';
+                document.getElementById('i-unb-val').textContent = '--';
+                document.getElementById('i-avg-val').style.color = 'var(--text)';
+                document.getElementById('i-unb-val').style.color = 'var(--text)';
+                document.getElementById('curr-box').style.borderLeftColor = 'var(--accent)';
+                document.getElementById('curr-status-wrap').innerHTML = '';
+                document.getElementById('curr-desc').textContent = 'Masukkan arus beban tiap fasa R, S, dan T.';
+            }
+
+            // 3. POWER FACTOR & HARMONICS EVALUATION
+            const hasPf = !isNaN(pf);
+            const hasThd = !isNaN(thdv) || !isNaN(thdi);
+            const thdvLimit = vNom >= 1000 ? 3.0 : 5.0; // IEEE 519 limit: 5% for LV (<=1kV), 3% for MV (1-69kV)
+
+            if (hasPf) {
+                document.getElementById('pf-val').textContent = `${pf.toFixed(2)} ${pfType === 'leading' ? 'Lead' : 'Lag'}`;
+            } else {
+                document.getElementById('pf-val').textContent = '--';
+                document.getElementById('pf-val').style.color = 'var(--text)';
+            }
+
+            if (hasThd) {
+                const vStr = !isNaN(thdv) ? `V:${thdv.toFixed(1)}%` : '';
+                const iStr = !isNaN(thdi) ? `I:${thdi.toFixed(1)}%` : '';
+                document.getElementById('thd-val').textContent = [vStr, iStr].filter(Boolean).join(' | ');
+            } else {
+                document.getElementById('thd-val').textContent = '--';
+                document.getElementById('thd-val').style.color = 'var(--text)';
+            }
+
+            if (hasPf || hasThd) {
+                let pqStatus = { label: 'Kualitas Daya Baik', color: '#10b981', bg: 'rgba(16, 185, 129, 0.15)', desc: 'Faktor daya memenuhi standar PLN (≥ 0.85) dan distorsi harmonisa dalam batas aman IEEE 519.' };
+
+                const pfCritical = hasPf && (pf < 0.85 || (pfType === 'leading' && pf < 0.95));
+                const pfWarn = hasPf && !pfCritical && (pf < 0.90);
+                const thdCritical = (!isNaN(thdv) && thdv > thdvLimit * 1.4) || (!isNaN(thdi) && thdi > 15);
+                const thdWarn = (!isNaN(thdv) && thdv > thdvLimit) || (!isNaN(thdi) && thdi > 8);
+
+                if (pfCritical || thdCritical) {
+                    pqStatus = {
+                        label: 'Kritis (Penalti / Distorsi)',
+                        color: '#ef4444',
+                        bg: 'rgba(239, 68, 68, 0.15)',
+                        desc: pf < 0.85
+                            ? 'Power Factor < 0.85! Terkena denda kelebihan kVArh pada tagihan PLN.'
+                            : (pfType === 'leading' && pf < 0.95
+                                ? 'Over-kompensasi kapasitif (Leading)! Berisiko menyebabkan overvoltage dan resonansi harmonisa.'
+                                : `Distorsi harmonisa melebihi batas IEEE 519 (THDv > ${thdvLimit}% atau THDi > 15%).`)
+                    };
+                } else if (pfWarn || thdWarn) {
+                    pqStatus = {
+                        label: 'Perlu Perhatian (Warning)',
+                        color: '#f59e0b',
+                        bg: 'rgba(245, 158, 11, 0.15)',
+                        desc: 'Cos φ mendekati batas minimal PLN (0.85 – 0.89) atau harmonisa mulai meningkat.'
+                    };
+                }
+
+                if (hasPf) document.getElementById('pf-val').style.color = pqStatus.color;
+                if (hasThd) document.getElementById('thd-val').style.color = pqStatus.color;
+                document.getElementById('pq-box').style.borderLeftColor = pqStatus.color;
+                document.getElementById('pq-status-wrap').innerHTML = `<span class="status-pill" style="background:${pqStatus.bg}; color:${pqStatus.color}">${pqStatus.label}</span>`;
+                document.getElementById('pq-desc').textContent = pqStatus.desc;
+            } else {
+                document.getElementById('pq-box').style.borderLeftColor = 'var(--accent)';
+                document.getElementById('pq-status-wrap').innerHTML = '';
+                document.getElementById('pq-desc').textContent = 'Masukkan nilai Power Factor, THDv, dan THDi dari Power Quality Analyzer.';
+            }
+
+            // Calculate 3-phase apparent/active/reactive power if V & I are available
+            if (hasVolt && hasCurr) {
+                const kVA = (Math.sqrt(3) * metrics.vAvg * metrics.iAvg) / 1000;
+                metrics.kVA = kVA;
+                if (hasPf && pf > 0 && pf <= 1) {
+                    metrics.kW = kVA * pf;
+                    metrics.kVAr = kVA * Math.sin(Math.acos(pf));
+                }
+            }
+
+            generateIntegratedAnalysis(metrics, thdvLimit);
+        }
+
+        function generateIntegratedAnalysis(m, thdvLimit) {
+            const rcList = document.getElementById('root-cause-list');
+            const actList = document.getElementById('action-list');
+            const badge = document.getElementById('overall-status-badge');
+            const summaryStrip = document.getElementById('power-summary-strip');
+            const panel = document.getElementById('analysis-panel');
+
+            const hasAny = !isNaN(m.vAvg) || !isNaN(m.iAvg) || !isNaN(m.pf) || !isNaN(m.thdv) || !isNaN(m.thdi);
+            if (!hasAny) {
+                badge.textContent = 'Menunggu Input Data';
+                badge.style.background = 'rgba(56, 189, 248, 0.15)';
+                badge.style.color = '#38bdf8';
+                panel.style.borderTopColor = '#38bdf8';
+                summaryStrip.style.display = 'none';
+                rcList.innerHTML = `<li class="finding-item" style="border-left-color: var(--muted); color: var(--muted);">Masukkan parameter tegangan, arus, power factor, atau harmonisa pada kartu di atas untuk memulai diagnosa kualitas daya.</li>`;
+                actList.innerHTML = `<li class="finding-item" style="border-left-color: var(--muted); color: var(--muted);">Rekomendasi teknis perbaikan panel, kapasitor bank, atau filter harmonisa akan muncul secara otomatis.</li>`;
+                return;
+            }
+
+            let rootCauses = [];
+            let actions = [];
+            let severity = 0; // 0 = good, 1 = warn, 2 = critical
+
+            // A. Voltage Deviation & Unbalance
+            if (!isNaN(m.vDevPct)) {
+                if (m.vDevPct < -5) {
+                    severity = Math.max(severity, m.vDevPct < -10 ? 2 : 1);
+                    rootCauses.push({
+                        color: m.vDevPct < -10 ? '#ef4444' : '#f59e0b',
+                        title: `Undervoltage / Tegangan Turun (${m.vDevPct.toFixed(1)}%)`,
+                        text: 'Tegangan suplai di bawah toleransi nominal. Menyebabkan motor induksi (chiller/pompa/kompresor) menarik arus lebih besar sehingga belitan cepat panas.'
+                    });
+                    actions.push({
+                        priority: 'PERIKSA SUPLAI',
+                        pColor: '#f59e0b',
+                        title: 'Evaluasi Tap Changer Trafo & Beban Puncak',
+                        text: 'Periksa posisi tap changer pada trafo distribusi (OFF-circuit/OLTC), cek drop tegangan pada kabel feeder utama, dan koordinasikan dengan pihak PLN jika terjadi di sisi 20 kV.'
+                    });
+                } else if (m.vDevPct > 5) {
+                    severity = Math.max(severity, m.vDevPct > 10 ? 2 : 1);
+                    rootCauses.push({
+                        color: m.vDevPct > 10 ? '#ef4444' : '#f59e0b',
+                        title: `Overvoltage / Tegangan Lebih (+${m.vDevPct.toFixed(1)}%)`,
+                        text: 'Tegangan melebihi batas +5%. Sering terjadi saat beban pabrik rendah (off-shift/weekend) sementara step kapasitor bank masih aktif.'
+                    });
+                    actions.push({
+                        priority: 'PRIORITAS 1',
+                        pColor: '#ef4444',
+                        title: 'Cek Setting PFR Kapasitor Bank & Tap Trafo',
+                        text: 'Pastikan Power Factor Regulator (PFR) memutus step kapasitor saat beban ringan, dan periksa setting proteksi overvoltage pada relay.'
+                    });
+                }
+            }
+
+            if (!isNaN(m.vUnbPct) && m.vUnbPct > 2.0) {
+                severity = Math.max(severity, m.vUnbPct > 3.0 ? 2 : 1);
+                const tempRisePct = (2 * Math.pow(m.vUnbPct, 2)).toFixed(1);
+                rootCauses.push({
+                    color: m.vUnbPct > 3.0 ? '#ef4444' : '#f59e0b',
+                    title: `Voltage Unbalance Tinggi (${m.vUnbPct.toFixed(2)}% > 2.0%)`,
+                    text: `Ketidakseimbangan tegangan sebesar ${m.vUnbPct.toFixed(2)}% menimbulkan arus urutan negatif yang memicu kenaikan suhu belitan motor hingga ~${tempRisePct}% (standar NEMA MG1).`
+                });
+                actions.push({
+                    priority: 'PRIORITAS 1',
+                    pColor: '#ef4444',
+                    title: 'Pemeriksaan Koneksi Busbar & Distribusi Beban 1-Fasa',
+                    text: 'Lakukan thermography (infrared scan) pada terminasi breaker/busbar untuk mendeteksi sambungan longgar/high-resistance, serta ratakan pembagian beban 1-fasa antar R-S-T.'
+                });
+            }
+
+            // B. Current Unbalance & Neutral Current
+            if (!isNaN(m.iUnbPct) && m.iUnbPct > 10.0) {
+                severity = Math.max(severity, m.iUnbPct > 15.0 ? 2 : 1);
+                rootCauses.push({
+                    color: m.iUnbPct > 15.0 ? '#ef4444' : '#f59e0b',
+                    title: `Current Unbalance Tinggi (${m.iUnbPct.toFixed(2)}%)`,
+                    text: 'Pembagian beban antar fasa R, S, dan T tidak merata, atau terdapat satu step kapasitor bank 3-fasa yang salah satu fasanya putus (blown fuse).'
+                });
+                actions.push({
+                    priority: 'TERJADWAL',
+                    pColor: '#f59e0b',
+                    title: 'Balancing Beban Fasa & Cek Fuse Kapasitor Bank',
+                    text: 'Ukur arus tiap step kapasitor bank untuk memastikan tidak ada fasa kapasitor yang terbuka, lalu pindahkan sebagian beban penerangan/utilitas 1-fasa ke fasa yang arusnya paling rendah.'
+                });
+            }
+
+            if (!isNaN(m.iN) && !isNaN(m.iAvg) && m.iAvg > 0 && (m.iN / m.iAvg) > 0.25) {
+                severity = Math.max(severity, 1);
+                rootCauses.push({
+                    color: '#f59e0b',
+                    title: `Arus Netral Tinggi (${m.iN.toFixed(1)} A / ${(m.iN / m.iAvg * 100).toFixed(0)}% dari Arus Fasa)`,
+                    text: 'Arus netral yang besar disebabkan oleh akumulasi ketidakseimbangan beban 1-fasa dan/atau harmonisa urutan nol (triplen harmonics ke-3, ke-9) dari beban non-linear.'
+                });
+                actions.push({
+                    priority: 'PERIKSA NETRAL',
+                    pColor: '#f59e0b',
+                    title: 'Inspeksi Suhu Konduktor Netral & Busbar N',
+                    text: 'Periksa kekencangan baut busbar Netral pada MDP/SDP dan pastikan kapasitas kabel netral memadai agar tidak terjadi pemanasan berlebih.'
+                });
+            }
+
+            // C. Power Factor
+            if (!isNaN(m.pf)) {
+                if (m.pf < 0.85) {
+                    severity = 2;
+                    let kvarNeeded = '';
+                    if (!isNaN(m.kW)) {
+                        // Target PF 0.95
+                        const targetKvar = m.kW * (Math.tan(Math.acos(m.pf)) - Math.tan(Math.acos(0.95)));
+                        if (targetKvar > 0) {
+                            kvarNeeded = ` Dibutuhkan tambahan daya reaktif kapasitif sekitar <strong>${targetKvar.toFixed(1)} kVAr</strong> untuk memperbaiki Cos φ ke 0.95.`;
+                        }
+                    }
+                    rootCauses.push({
+                        color: '#ef4444',
+                        title: `Power Factor Rendah (${m.pf.toFixed(2)} < 0.85 — Penalti PLN)`,
+                        text: `Tingginya konsumsi daya reaktif induktif (kVAr) dari motor-motor produksi/chiller yang tidak terkompensasi. PLN mengenakan biaya kelebihan pemakaian kVArh jika rata-rata bulanan di bawah 0.85.${kvarNeeded}`
+                    });
+                    actions.push({
+                        priority: 'SEGERA',
+                        pColor: '#ef4444',
+                        title: 'Perbaikan / Aktivasi Step Kapasitor Bank',
+                        text: 'Periksa panel Kapasitor Bank: cek kondisi kontaktor kapasitor, HRC fuse yang putus, penurunan nilai kapasitansi (µF) tabung kapasitor, serta setting target Cos φ pada PFR (set ke 0.95).'
+                    });
+                } else if (m.pfType === 'leading' && m.pf < 0.95) {
+                    severity = Math.max(severity, 2);
+                    rootCauses.push({
+                        color: '#ef4444',
+                        title: `Over-Kompensasi Kapasitif (${m.pf.toFixed(2)} Leading)`,
+                        text: 'Daya reaktif kapasitif berlebih masuk ke jaringan (leading). Kondisi ini menaikkan tegangan busbar secara tidak wajar dan memperparah amplifikasi harmonisa.'
+                    });
+                    actions.push({
+                        priority: 'SEGERA',
+                        pColor: '#ef4444',
+                        title: 'Kurangi Step Kapasitor Bank / Periksa Mode Auto PFR',
+                        text: 'Pastikan selector Kapasitor Bank berada pada mode AUTO (bukan MANUAL ON), dan periksa polaritas/rasio CT sensor pada Power Factor Regulator.'
+                    });
+                } else if (m.pf < 0.90) {
+                    severity = Math.max(severity, 1);
+                    rootCauses.push({
+                        color: '#f59e0b',
+                        title: `Margin Power Factor Tipis (${m.pf.toFixed(2)})`,
+                        text: 'Masih aman dari denda PLN (≥ 0.85), namun margin sangat tipis jika terjadi penambahan beban induktif mendadak.'
+                    });
+                    actions.push({
+                        priority: 'PREVENTIF',
+                        pColor: '#f59e0b',
+                        title: 'Optimalkan Staging Step Kapasitor Bank',
+                        text: 'Periksa apakah ada step kapasitor berukuran kecil yang rusak sehingga PFR tidak bisa melakukan fine-tuning ke 0.95.'
+                    });
+                }
+            }
+
+            // D. Harmonics (THDv & THDi)
+            if ((!isNaN(m.thdv) && m.thdv > thdvLimit) || (!isNaN(m.thdi) && m.thdi > 8.0)) {
+                const isCrit = (!isNaN(m.thdv) && m.thdv > thdvLimit * 1.4) || (!isNaN(m.thdi) && m.thdi > 15.0);
+                severity = Math.max(severity, isCrit ? 2 : 1);
+                rootCauses.push({
+                    color: isCrit ? '#ef4444' : '#f59e0b',
+                    title: `Distorsi Harmonisa Tinggi (${!isNaN(m.thdv) ? 'THDv: ' + m.thdv.toFixed(1) + '% ' : ''}${!isNaN(m.thdi) ? 'THDi: ' + m.thdi.toFixed(1) + '%' : ''})`,
+                    text: 'Beban non-linear seperti Variable Speed Drive (VSD/Inverter) mesin injection/blow molding, chiller VFD, dan rectifier menginjeksikan arus harmonisa (orde ke-5, ke-7, ke-11) yang memanaskan trafo (eddy current loss) dan berisiko merusak kapasitor bank.'
+                });
+                actions.push({
+                    priority: isCrit ? 'PRIORITAS 1' : 'TERJADWAL',
+                    pColor: isCrit ? '#ef4444' : '#f59e0b',
+                    title: 'Pasang Detuned Reactor / Active Harmonic Filter (AHF)',
+                    text: 'Pastikan seluruh step kapasitor bank dilengkapi Detuned Filter Reactor (7% atau 14%) untuk mencegah resonansi, serta pertimbangkan pemasangan Line Reactor pada VFD besar atau Active Harmonic Filter.'
+                });
+            }
+
+            // E. Healthy State
+            if (rootCauses.length === 0) {
+                rootCauses.push({
+                    color: '#10b981',
+                    title: 'Kualitas Daya Listrik Berada dalam Standar Optimal',
+                    text: 'Profil tegangan 3-fasa seimbang, distribusi arus antar fasa merata, faktor daya memenuhi ketentuan PLN (≥ 0.90), dan distorsi harmonisa berada di bawah batas IEEE 519.'
+                });
+                actions.push({
+                    priority: 'PREVENTIF',
+                    pColor: '#10b981',
+                    title: 'Pertahankan Monitoring Rutin & Thermography Berkala',
+                    text: 'Simpan data ini ke Logbook Utility untuk tren pemantauan bulanan, serta lanjutkan jadwal inspeksi visual dan thermography panel MDP/SDP.'
+                });
+            }
+
+            // Update Badge & Border
+            if (severity === 2) {
+                badge.textContent = 'Status Kelistrikan: Kritis / Perlu Tindakan Segera';
+                badge.style.background = 'rgba(239, 68, 68, 0.15)';
+                badge.style.color = '#ef4444';
+                panel.style.borderTopColor = '#ef4444';
+            } else if (severity === 1) {
+                badge.textContent = 'Status Kelistrikan: Perlu Perhatian (Warning)';
+                badge.style.background = 'rgba(245, 158, 11, 0.15)';
+                badge.style.color = '#f59e0b';
+                panel.style.borderTopColor = '#f59e0b';
+            } else {
+                badge.textContent = 'Status Kelistrikan: Optimal (Sehat)';
+                badge.style.background = 'rgba(16, 185, 129, 0.15)';
+                badge.style.color = '#10b981';
+                panel.style.borderTopColor = '#10b981';
+            }
+
+            rcList.innerHTML = rootCauses.map(item => `
+                <li class="finding-item" style="border-left-color: ${item.color};">
+                    <strong style="color: ${item.color};">${item.title}</strong>
+                    <span style="color: #cbd5e1;">${item.text}</span>
+                </li>
+            `).join('');
+
+            actList.innerHTML = actions.map(item => `
+                <li class="finding-item" style="border-left-color: ${item.pColor};">
+                    <strong><span class="action-priority" style="background: ${item.pColor}25; color: ${item.pColor};">${item.priority}</span>${item.title}</strong>
+                    <span style="color: #cbd5e1;">${item.text}</span>
+                </li>
+            `).join('');
+
+            // Power Summary Strip (kVA, kW, kVAr)
+            if (!isNaN(m.kVA)) {
+                summaryStrip.style.display = 'block';
+                if (!isNaN(m.kW)) {
+                    summaryStrip.innerHTML = `<strong>Estimasi Beban Daya 3-Fasa:</strong> Daya Semu (S) = <strong>${m.kVA.toFixed(1)} kVA</strong> &nbsp;|&nbsp; Daya Aktif (P) = <strong>${m.kW.toFixed(1)} kW</strong> &nbsp;|&nbsp; Daya Reaktif (Q) = <strong>${m.kVAr.toFixed(1)} kVAr</strong>`;
+                } else {
+                    summaryStrip.innerHTML = `<strong>Estimasi Daya Semu 3-Fasa (S):</strong> <strong>${m.kVA.toFixed(1)} kVA</strong> <em>(Masukkan nilai Power Factor untuk menghitung kW dan kVAr)</em>`;
+                }
+            } else {
+                summaryStrip.style.display = 'none';
+            }
+        }
+
+        function loadSample(mode) {
+            document.getElementById('nominal-v').value = '380';
+            if (mode === 'optimal') {
+                document.getElementById('panel-name').value = 'MDP-1 Chiller & Utility';
+                document.getElementById('v_rs').value = '381.2';
+                document.getElementById('v_st').value = '380.5';
+                document.getElementById('v_tr').value = '382.0';
+                document.getElementById('freq').value = '50.01';
+                document.getElementById('i_r').value = '412.0';
+                document.getElementById('i_s').value = '418.5';
+                document.getElementById('i_t').value = '415.0';
+                document.getElementById('i_n').value = '18.0';
+                document.getElementById('pf').value = '0.96';
+                document.getElementById('pf_type').value = 'lagging';
+                document.getElementById('thdv').value = '2.4';
+                document.getElementById('thdi').value = '6.2';
+            } else {
+                document.getElementById('panel-name').value = 'SDP-2 Injection & Blow';
+                document.getElementById('v_rs').value = '376.0';
+                document.getElementById('v_st').value = '362.5';
+                document.getElementById('v_tr').value = '384.0';
+                document.getElementById('freq').value = '49.85';
+                document.getElementById('i_r').value = '520.0';
+                document.getElementById('i_s').value = '395.0';
+                document.getElementById('i_t').value = '460.0';
+                document.getElementById('i_n').value = '135.0';
+                document.getElementById('pf').value = '0.81';
+                document.getElementById('pf_type').value = 'lagging';
+                document.getElementById('thdv').value = '6.4';
+                document.getElementById('thdi').value = '18.5';
+            }
+            calculate();
+        }
+
+        function resetForm() {
+            ['v_rs', 'v_st', 'v_tr', 'freq', 'i_r', 'i_s', 'i_t', 'i_n', 'pf', 'thdv', 'thdi'].forEach(id => document.getElementById(id).value = '');
+            calculate();
+        }
+
+        function saveLog() {
+            const panelName = document.getElementById('panel-name').value.trim() || 'Panel Utama';
+            const vAvgText = document.getElementById('v-avg-val').textContent;
+            const vUnbText = document.getElementById('v-unb-val').textContent;
+            const iAvgText = document.getElementById('i-avg-val').textContent;
+            const iUnbText = document.getElementById('i-unb-val').textContent;
+            const pfText = document.getElementById('pf-val').textContent;
+            const thdText = document.getElementById('thd-val').textContent;
+            const statusText = document.getElementById('overall-status-badge').textContent.replace(/^Status Kelistrikan:\s*/, '');
+
+            if (vAvgText === '--' && iAvgText === '--' && pfText === '--' && thdText === '--') {
+                alert('Masukkan minimal satu parameter kelistrikan terlebih dahulu.');
+                return;
+            }
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            logs.unshift({
+                time: timeStr,
+                panel: panelName,
+                volt: `${vAvgText} / Unb: ${vUnbText}`,
+                curr: `${iAvgText} / Unb: ${iUnbText}`,
+                pf: pfText,
+                thd: thdText,
+                status: statusText
+            });
+            renderLogs();
+        }
+
+        function clearLogs() {
+            logs = [];
+            renderLogs();
+        }
+
+        function exportCSV() {
+            if (logs.length === 0) {
+                alert('Belum ada data pada riwayat log untuk diekspor.');
+                return;
+            }
+            let csv = 'Waktu,Panel/Feeder,Tegangan & Unbalance,Arus & Unbalance,Power Factor,Harmonisa (THD),Kesimpulan\n';
+            logs.forEach(r => {
+                csv += `"${r.time}","${r.panel}","${r.volt}","${r.curr}","${r.pf}","${r.thd}","${r.status}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'log_power_quality_hon_chuan_surabaya.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function renderLogs() {
+            const container = document.getElementById('log-container');
+            if (logs.length === 0) {
+                container.innerHTML = '<p class="empty-state">Belum ada data tersimpan. Klik "Simpan Log" untuk mencatat pembacaan panel saat ini.</p>';
+                return;
+            }
+            let html = `<table>
+                <thead>
+                    <tr>
+                        <th>Waktu</th>
+                        <th>Panel / Feeder</th>
+                        <th>Tegangan & Unb</th>
+                        <th>Arus & Unb</th>
+                        <th>Cos φ</th>
+                        <th>Harmonisa</th>
+                        <th>Kesimpulan</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+            logs.forEach(item => {
+                html += `<tr>
+                    <td>${item.time}</td>
+                    <td><strong style="color: var(--accent);">${item.panel}</strong></td>
+                    <td>${item.volt}</td>
+                    <td>${item.curr}</td>
+                    <td><strong>${item.pf}</strong></td>
+                    <td>${item.thd}</td>
+                    <td>${item.status}</td>
+                </tr>`;
+            });
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
